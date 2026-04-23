@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Las Isles Errantes</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg: #0d0d1a;
+            --text: #d4d4d4;
+            --accent: #ff6b6b;
+            --accent-hover: #ff8585;
+            --menu-bg: rgba(22, 33, 62, 0.95);
+            --border: #333;
+        }
+        
+        body {
+            font-family: Georgia, 'Times New Roman', serif;
+            line-height: 1.9;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding-bottom: 4rem;
+        }
+        
+        /* Menú flotante */
+        #menu-flotante {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            background: var(--menu-bg);
+            border-bottom: 2px solid var(--accent);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+        
+        #menu-flotante .logo {
+            font-weight: bold;
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+        
+        #menu-flotante .cap-actual {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        #menu-toggle {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        /* Lista de capítulos (oculta por defecto) */
+        #capitulos-lista {
+            display: none;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            width: 100%;
+            max-height: calc(100vh - 70px);
+            overflow-y: auto;
+            background: var(--menu-bg);
+            border-bottom: 2px solid var(--accent);
+            padding: 1rem;
+            z-index: 999;
+        }
+        
+        #capitulos-lista.mostrar {
+            display: block;
+        }
+        
+        #capitulos-lista ul {
+            list-style: none;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        #capitulos-lista li {
+            margin: 0.5rem 0;
+        }
+        
+        #capitulos-lista a {
+            display: block;
+            padding: 0.75rem 1rem;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        
+        #capitulos-lista a:hover,
+        #capitulos-lista a.active {
+            background: var(--accent);
+            color: var(--bg);
+        }
+        
+        /* Contenido del libro */
+        .book-content {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 5rem 1.5rem 2rem;
+        }
+        
+        .capitulo {
+            margin-bottom: 4rem;
+            scroll-margin-top: 80px;
+        }
+        
+        .capitulo h2 {
+            color: var(--accent);
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .capitulo .cap-num {
+            text-align: center;
+            color: #666;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+        }
+        
+        .capitulo p {
+            margin-bottom: 1.4rem;
+            text-align: justify;
+            hyphens: auto;
+        }
+        
+        .capitulo .dialog {
+            margin: 1.5rem 0;
+            padding-left: 1rem;
+            border-left: 3px solid var(--accent);
+        }
+        
+        /* Navegación inferior */
+        .nav-bottom {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+        }
+        
+        .nav-bottom a {
+            color: var(--accent);
+            text-decoration: none;
+            padding: 0.75rem 1.5rem;
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            transition: all 0.3s;
+        }
+        
+        .nav-bottom a:hover {
+            background: var(--accent);
+            color: var(--bg);
+        }
+        
+        .nav-bottom a.disabled {
+            opacity: 0.3;
+            pointer-events: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 600px) {
+            #menu-flotante {
+                padding: 0.5rem;
+            }
+            
+            #menu-flotante .logo {
+                font-size: 1rem;
+            }
+            
+            #menu-toggle {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.9rem;
+            }
+            
+            .book-content {
+                padding: 4rem 1rem 1rem;
+            }
+            
+            .capitulo h2 {
+                font-size: 1.3rem;
+            }
+            
+            .nav-bottom {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav-bottom a {
+                text-align: center;
+            }
+        }
+        
+        /* Scroll indicator */
+        .scroll-indicator {
+            position: fixed;
+            bottom: 1rem;
+            right: 1rem;
+            background: var(--accent);
+            color: var(--bg);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.3s;
+            font-size: 1.2rem;
+            text-decoration: none;
+        }
+        
+        .scroll-indicator:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Menú flotante -->
+    <nav id="menu-flotante">
+        <div>
+            <span class="logo">Las Isles Errantes</span>
+            <span class="cap-actual" id="cap-actual">-</span>
+        </div>
+        <button id="menu-toggle">☰ Índice</button>
+    </nav>
+    
+    <!-- Lista de capítulos -->
+    <div id="capitulos-lista">
+        <ul id="lista-capitulos">
+            <!-- Se llena con JS -->
+        </ul>
+    </div>
+    
+    <!-- Contenido del libro -->
+    <main class="book-content" id="contenido">
+        <!-- Se llena con JS -->
+    </main>
+    
+    <!-- Navegación inferior -->
+    <nav class="nav-bottom">
+        <a href="#" id="prev-btn" class="disabled">← Anterior</a>
+        <a href="#" id="next-btn">Siguiente →</a>
+    </nav>
+    
+    <!-- Scroll to top -->
+    <a href="#" class="scroll-indicator" id="scroll-top" title="Volver arriba">↑</a>
+
+    <script>
+        // Datos de capítulos (se carga desde MDs o se embebe)
+        const capitulos = [
+            { id: 1, titulo: "El Mapa", file: "capitulos/01_el_mapa.md" },
+            { id: 2, titulo: "La Posada", file: "capitulos/02_la_posada.md" },
+            { id: 3, titulo: "El Muelle", file: "capitulos/03_el_muelle.md" },
+            { id: 4, titulo: "El Primer Indicio", file: "capitulos/04_el_primer_indicio.md" },
+            { id: 5, titulo: "El Faro", file: "capitulos/05_el_faro.md" },
+            { id: 6, titulo: "El Viaje", file: "capitulos/06_el_viaje.md" },
+            { id: 7, titulo: "Las Ruinas", file: "capitulos/07_las_ruinas.md" },
+            { id: 8, titulo: "El Observador", file: "capitulos/08_el_observador.md" },
+            { id: 9, titulo: "El Diario", file: "capitulos/09_el_diario.md" },
+            { id: 10, titulo: "La Decisión", file: "capitulos/10_la_decision.md" },
+            { id: 11, titulo: "El Consejo", file: "capitulos/11_el_consejo.md" },
+            { id: 12, titulo: "La Verdad", file: "capitulos/12_la_verdad.md" },
+            { id: 13, titulo: "El Nuevo Equilibrio", file: "capitulos/13_el_nuevo_equilibrio.md" },
+            { id: 14, titulo: "Despedidas", file: "capitulos/14_despedidas.md" },
+            { id: 15, titulo: "El Regreso", file: "capitulos/15_el_regreso.md" }
+        ];
+
+        // Contenido embebido de capítulos (para evitar cargar archivos externos)
+        const contenidoCapitulos = [
+            // Capítulo 1
+            `<p>La mañana olía a sal y a redes mojadas, como siempre. Kael se despertó con el sonido de las gaviotas discutiendo sobre algo que consideraban importante, probablemente un pez abandonado o un trozo de red que otra gaviota había encontrado primero. Él entendía esa urgencia. En el oficio de la pesca, las oportunidades pasaban rápido, y quien dudaba terminaba cenando agua-sal y arrepentimiento.</p>
+            <p>Se incorporó en la hamaca que crujía como el casco de un barco viejo. La habían arrancado del bote de su padre cuando este decidió que el mar lo quería más que a él, y la había convertido en cama. Treinta años eran mucho tiempo para una hamaca.</p>
+            <p>Kael tenía veintidós años, manos de callos que parecían el mapa de una isla en sí mismas, y una reputación como pescador decente. No excepcional, eso lo sabía. Sus redes no volvían llenas como las de Donal, el vecino, pero tampoco volvían vacías como las de otros. Era un término medio entre la abundancia y el hambre que le permitía vivir, aunque no precisamente prosperar. Lo suficiente para darse el lujo de soñar con algo más.</p>
+            <p>Y eso lo llevaba a pensar, como cada mañana, en el mapa.</p>
+            <p>Lo encontró hacía tres días un vendedor ambulante que llegó con su barcaza ofreciendo pescado salado y canciones de otras islas. Uno de esos hombres que recorrían el archipiélago de punta a punta, con historias de lugares que la gente común nunca vería. Kael no creía en esos vendedores. Eran como los malos poetas: vendían ilusión y terminabas descubriendo que solo habías comprado palabras.</p>
+            <p>Pero aquel vendedor era distinto. Mayor, con el rostro curtido como cuero sometido a demasiadas tormentas, y unos ojos que miraban a la gente como si calcularan exactamente cuánto valía su atención. Llegó a la isla en una tarde cuando el sol se ponía detrás de las montañas de nubes, y ofreció sus mercancías en la playa como hacían todos: pescado salado, unas telas de colores raros, herramientas que parecían de otras partes, y un objeto que no debería haber estado allí.</p>
+            <p>Un mapa.</p>
+            <p>No un mapa de los que se vendían en las islas, esos que dibujaban las rutas conocidas entre las islas principales: Merced al centro, las Tres Hermanas al norte, las costas de Pelhar al sur. Esos mapas eran útiles y aburridos, iguales en cada isla, sin sorpresas ni secretos. No. Este mapa era diferente. Mostraba partes del archipiélago que Kael nunca había visto dibujadas, rutas que serpenteaban entre islas que no existían en ningún registro oficial, y en el centro, una isla que no tenía nombre.</p>
+            <div class="dialog">—¿Qué es esto? —preguntó Kael, sosteniendo el pergamino con el cuidado de quien sostiene algo que no entiende pero intuye importante.</div>
+            <p>El vendedor sonrió, y fue una sonrisa que no llegó a sus ojos.</p>
+            <div class="dialog">—Lo que buscas, joven. O lo que deberías buscar.</div>
+            <div class="dialog">—Yo no busco nada.</div>
+            <div class="dialog">—Todos buscan algo. —El vendedor recogió su pescado y sus telas, y guardó el mapa de vuelta en su hato como si no importara—. Pero este no está en venta. No para ti.</div>
+            <div class="dialog">—Entonces ¿para quién?</div>
+            <p>El viejo lo miró de arriba abajo, como quien evalúa un pescado para saber si vale la grasa.</p>
+            <div class="dialog">—Para quien tenga curiosidad suficiente para seguir preguntando.</div>
+            <p>Y se fue. Navegó hacia el oeste cuando el sol terminó de caer, y la isla se quedó con Kael, el mapa en su cabeza y una sensación extraña en el pecho que no supo nombrar.</p>
+            <p>Eso fue hace tres días. Tres días en los que el mapa no dejó de darle vuelta en la cabeza como las corrientes dan vuelta alrededor de un islote sumergido.</p>
+            <p>Lo buscó. Preguntó a los Ancianos de la isla, esos que sabían historias de antes de que la gente tuviera razón para recordar. Nadie conocía esa isla. Nadie había oído hablar de ella. La abuela de Kael —que había muerto hacía dos inviernos, con los ojos abiertos como si buscara algo más allá del techo de paja y las estrellas— le había hablado de una "isla perdida" en sus fiebres, cuando el cuerpo le pedía descanso y la mente le vagaba a lugares que los vivos no conocían. Kael lo había tomado por delirio de anciana, el tipo de historias que se cuentan cuando la muerte está cerca y uno quiere dejar algo de valor detrás.</p>
+            <p>Pero ahora no estaba tan seguro.</p>
+            <p>La isla no tenía nombre oficial. Eso podía significar una cosa: que nadie había vuelto de ella lo suficiente para darle un bautismo. O que estaba tan lejos del flujo de las rutas que nadie se había molestado en visitarla. Ambas opciones eran igual de atractivas para un pescador que soñaba con algo más que redes.</p>
+            <p>Y eso lo trajo esa mañana, mientras el sol subía por el cielo como un globo que no decide si quiere explotar o flotar, preparando la barcaza para el viaje más largo de su vida.</p>
+            <p>No era un barco grande. Los de su isla nunca lo eran: apenas lo suficiente para dos personas y las redes, con un toldo que goteaba cuando llovía y dejaba pasar el sol cuando hacía falta. Su padre lo había construido treinta años atrás, cuando todavía creía que el mar le debía algo. Kael nunca reemplazó las tablas podridas, nunca cambió las sogas que crujían, nunca cambió nada. Era una barcaza que funcionaba por puro rencor, como muchas cosas en la vida.</p>
+            <div class="dialog">—¿Estás seguro de esto? —preguntó Marra desde la orilla, con los brazos cruzados y la desconfianza colgando de sus palabras como el musgo de los manglares.</div>
+            <p>Marra era la hermana mayor de Kael. Once años más que él, viuda de un pescador que el mar se llevó una mañana de tormenta, y responsable de recordarle diariamente que el mar también podía quererlo a él.</p>
+            <div class="dialog">—Volveré.</div>
+            <div class="dialog">—Los que dicen eso nunca vuelven.</div>
+            <div class="dialog">—Los que dicen eso no vuelven porque no tienen a quién volver. —Kael terminó de asegurar las sogas y verificó que el remo estuviera donde lo necesitaba—. Yo tengo una hermana que me espera para recordarme lo tonto que soy. Es suficiente motivación.</div>
+            <p>Marra no sonrió. Pero algo en su expresión se suavizó, lo suficiente para que Kael supiera que estaba perdonado.</p>
+            <div class="dialog">—Merced no es como las otras islas, Kael. Es grande, compleja, y la gente no tiene tiempo para pobre gente de pueblo con sueños de grandeza.</div>
+            <div class="dialog">—Lo sé.</div>
+            <div class="dialog">—El mapa no te va a ayudar si no sabes leer las corrientes de la ciudad. En el agua, eres un pez flojo. En Merced, serás menos que eso.</div>
+            <div class="dialog">—Lo sé, Marra.</div>
+            <div class="dialog">—Y cuando te roben el mapa y las monedas y te quedes en el muelle pidiendo limosna, no vengas a mí a llorar.</div>
+            <div class="dialog">—No voy a llorar.</div>
+            <div class="dialog">—Ya verás.</div>
+            <p>Kael empujó la barcaza hacia el agua, sintiendo el frío de la mañana en los pies mientras el mar lo recibía con la indiferencia de siempre.</p>
+            <div class="dialog">—¡Kael! —gritó Marra desde la orilla, cuando ya estaba lo suficientemente lejos para tener que alzar la voz—. Si ves alguna fruta rara, tráeme una. No me importa qué sea, solo tráeme algo que no podamos cultivar aquí.</div>
+            <p>Era su forma de decir lo que no decía. Kael la entendió.</p>
+            <div class="dialog">—¡Lo haré! —gritó de vuelta, y se dio la vuelta para enfrentar el horizonte.</div>
+            <p>El viaje a Merced duraba tres días si el clima colaboraba. Kael no tenía presupuesto para esperar a que el clima decidiera, así que dependía de las corrientes y de sus brazos.</p>
+            <p>El primer día fue plano como la superficie del mar en calma: horizonte azul, nubes que formaban figuras que no significaban nada, y el remo cortando agua con un ritmo monótono que ponía a dormir a cualquiera que no estuviera pensando en lo que lo esperaba al llegar.</p>
+            <p>La barcaza no tenía compartimento para nada que no fuera necesario. Kael llevaba agua en una cantimplora de barro que su abuela había ceramificado cuando todavía podía, dos pedazos de pescado seco que le duraría tres días si los racionaba, y el mapa en la cabeza. No lo había traído en papel; lo había copiado en su mente, celda por celda, como quien memoriza las redes antes de lanzarlas. Una técnica de pescador: siempre visualizar lo que necesitas antes de necesitarlo.</p>
+            <p>El segundo día trajo nubes que amenazaban tormenta y un viento del norte que aceleró la barcaza más de lo que Kael esperaba. Para el atardecer, las montañas de nubes habían quedado atrás y el cielo mostraba un naranja suave que pintaba el agua con colores que no tenían nombre.</p>
+            <p>Merced era visible desde lejos. No por su tamaño —aunque era grande, la más grande del archipiélago, eso lo sabían hasta los niños de las islas más pequeñas—, sino por su luz. Mientras otras islas apagaban sus antorchas al anochecer, Merced brillaba. Un faro natural de antorchas, linternas y hogueras que se veían desde el mar como un segundo cielo invertido, clavado en el agua.</p>
+            <p>Kael la miró desde la distancia y sintió lo que siempre sentían los que la veían por primera vez: miedo. No de la isla en sí, sino de lo que representaba. Un lugar donde las personas se medían por lo que tenían, no por lo que eran. Un lugar donde un pescador sin nombre ni recursos podía desaparecer entre la gente como sal en el agua.</p>
+            <p>Pero tenía el mapa. Y el mapa era su norte, su ancla, su razón.</p>
+            <p>El tercer día amaneció con Merced tan cerca que Kael podía distinguir los muelles, las barcazas entrando y saliendo, y el movimiento de personas que vivían en un mundo diferente al suyo. El Muelle Largo era el más grade, extendiéndose hacia el mar como un puente que desafiaba al agua, con comerciantes gritando sus mercancías y marineros cambiando responsabilidades.</p>
+            <p>Apretó las manos en el remo y navegó hacia el muelle, sintiendo el peso de su irrelevancia. Era un pescador de una isla sin nombre, con ropa de trabajo y manos de callos, llegando a uno de los lugares más importantes del archipiélago con nada más que un mapa en la cabeza y una sospecha en el pecho.</p>
+            <p>Pero cuando la barcaza tocó el muelle y un encargado le cobró el impuesto de atraque con una mirada que evaluó su pobreza, Kael sintió algo más que miedo. Sintió la certeza de que había llegado hasta aquí, y que lo que venía después era solo otra forma de navegar.</p>
+            <p>Ató la barcaza y bajó al Muelle Largo, caminando entre gente que no lo miraba porque no valía la pena mirar. Nadie conocía su nombre. Nadie conocía su historia. Y nadie sabía que llevaba en la cabeza el dibujo de una isla que no existía en ningún mapa oficial.</p>
+            <p>Era libre. Terrifyingly, emocionante libre.</p>
+            <p>Encontró un rincón cerca de los almacenes donde los marineros descansaban entre turnos, y se sentó con la espalda contra una barrica que olía a vino agrio y a pescado fresco. Cerró los ojos y dejó que el sonido del muelle lo envolviera: voces, disputas, gaviotas, el crujido de la madera bajo el peso de gente y mercancías.</p>
+            <div class="dialog">—Primera vez en Merced, ¿verdad?</div>
+            <p>Kael abrió los ojos. Un hombre joven, más o menos de su edad, con el rostro útil de quien ha aprendido a sobrevivir en las calles y una sonrisa que prometía problemas.</p>
+            <div class="dialog">—¿Cómo lo supiste?</div>
+            <div class="dialog">—Nadie elige sentarse en el suelo si puede evitarlo. Y nadie elige ese rincón específico si sabe que apesta a vino agrio.</div>
+            <p>Kael olisqueó el aire. El hombre tenía razón.</p>
+            <div class="dialog">—Soy Kael. De una isla al oeste.</div>
+            <div class="dialog">—Ya nadie dice "al oeste", eso es muy específico. —El hombre se sentó a su lado, improvisando una compañía tan rápido como el mar cambiaba de humor—. Soy Pell. De ninguna parte. Y tú buscas algo que no puedes encontrar, porque si pudieras, no estarías sentado aquí oliendo a vino agrio.</div>
+            <div class="dialog">—¿Cómo sabes eso?</div>
+            <div class="dialog">—Porque todos los que vienen a Merced buscando algo están perdidos antes de empezar. —Pell lo miró con unos ojos que habían visto demasiado y elegido seguir viendo—. ¿Y tú qué buscas, pescador sin nombre?</div>
+            <p>Kael titubeó. No sabía si confiar en este hombre que surgía de la nada con preguntas que llegaban demasiado cerca. Pero tenía razón en una cosa: estaba perdido. Y a veces, los perdidos reconocen a los perdidos antes de que hablen.</p>
+            <div class="dialog">—Busco una isla.</div>
+            <div class="dialog">—Todas las islas están en los mapas. Esa es la cosa de las islas: siempre están ahí, esperando a que alguien las encuentra.</div>
+            <div class="dialog">—Esta no.</div>
+            <p>Pell arqueó una ceja.</p>
+            <div class="dialog">—¿Y cómo sabes que existe si no está en los mapas?</div>
+            <p>Kael se tocó la sien, donde el mapa estaba grabado como las redes en la memoria.</p>
+            <div class="dialog">—Porque alguien me la mostró. Y porque mi abuela habló de ella antes de morir.</div>
+            <p>Hubo un silencio. Pell lo evaluó, y por primera vez, su sonrisa no fue de problemas sino de reconocimiento.</p>
+            <div class="dialog">—Tu abuela suena inteligente.</div>
+            <div class="dialog">—Murió hace dos inviernos.</div>
+            <div class="dialog">—Lo siento. —Y lo decía en serio—. Mi abuela también. Pero ella me enseñó una cosa: en Merced, si quieres encontrar lo que no está en los mapas, necesitas a alguien que sepa leer lo que no está escrito. Busca en los Callejones del Sudeste, donde los comerciantes de cosas peligrosas se reúnen. Pero ten cuidado: no todos están buscando lo mismo, y algunos harían cualquier cosa para mantener sus tesoros ocultos.</div>
+            <div class="dialog">—¿Por qué me ayuda?</div>
+            <div class="dialog">—No te ayudo. Solo te doy direcciones. Lo que encuentres después de eso depende de ti. —Pell se levantó, sacudiéndose la arena—. Buena suerte, Kael de la isla sin nombre. La vas a necesitar.</div>
+            <p>Y se fue, perdiéndose entre el gentío del muelle como si nunca hubiera estado allí.</p>
+            <p>Kael se quedó sentado contra la barrica de vino agrio, pensando en lo que había hecho. Había llegado a Merced. Había conocido a un extraño que le había dado direcciones a un lugar donde los secretos se compraban y vendían. Y tenía en la cabeza el mapa de una isla que no existía en ningún documento oficial.</p>
+            <p>No sabía nada. No sabía cómo encontrar el Callejón del Sudeste, no sabía cómo hablar con los comerciantes secretos, no sabía si el mapa era real o una mentira de un vendedor ambulante que había muerto de risa después de vendérsela a un crédulo.</p>
+            <p>Pero eso estaba bien. No sabía nada, y eso era exactamente donde tenía que empezar.</p>
+            <p>Se levantó, estiró las piernas, y caminó hacia las calles de Merced, buscando un mapa dentro de una ciudad que tenía mil mapas y ninguno mostraba lo que él necesitaba.</p>
+            <p>El sol estaba alto y la ciudad esperaba. Kael también.</p>`,
+            
+            // Capítulo 2
+            `<p>Kael caminó por las calles de Merced con la sensación de quien acaba de entrar en un laberinto sin saber dónde está la salida. Las calles eran un río de gente, carros, voces y olores que lo abrumaban: pescado fresco, pan recién horneado, el olor acre del azufre de las tintorerías, y bajo todo, el perfume del mar que nunca abandonaba una isla costera.</p>
+            <p>Buscó el Callejón del Sudeste como Pell le había dicho, pero después de media hora de caminar en círculos, comprendió que necesitaba ayuda. Preguntó a un vendedor de fruta por el Callejón del Sudeste y el hombre lo miró como si hubiera pedido direcciones al infierno.</p>
+            <div class="dialog">—El Callejón no se busca —dijo el vendedor, returnando a su fruta—. Se encuentra cuando no lo buscas.</div>
+            <p>Kael no tenía tiempo para acertijos. Necesitaba un lugar donde quedarse, y después de eso, necesitaría respuestas.</p>
+            <p>Fue la posada la que lo encontró.</p>
+            <p>Estaba en una calle lateral, apartada del bullicio del Muelle Largo pero no tan lejos que fuera imposible llegar. El cartel oxidado decía "El Ancla Azul" en letras que habían perdido su color original. La posada parecía vieja: las maderas obscuras por el tiempo, las ventanas pequeñas y sucias, pero estaba limpia.</p>
+            <p>Kael entró.</p>
+            <p>El interior olía a cerveza templada, a humo de pipa, y a conversaciones silenciosas. Había mesas dispersas, la mayoría vacías a esa hora de la tarde. Una mujer de cincuenta años aprox limpió un vaso con un trapo que ya había visto mejores días mientras lo observaba con ojos que evaluaban todo.</p>
+            <div class="dialog">—Busco una habitación —dijo Kael.</div>
+            <div class="dialog">—Se buscan muchas cosas aquí. —La mujer no sonrió, pero tampoco frunció el ceño—. Una cama, dos monedas. Cena incluido, si te conformas con lo que hay.</div>
+            <p>Kael contaba sus monedas como si fueran perlas. Tres de cobre, las únicas que había traído además de la ropa que llevaba puesta.</p>
+            <div class="dialog">—¿Cuánto por una noche?</div>
+            <div class="dialog">—Una moneda. Pero no tienes una.</div>
+            <p>No era una pregunta. Kael sintió sus mejillas enrojecer.</p>
+            <div class="dialog">—Tengo...</div>
+            <div class="dialog">—Lo que tienes es visible. —La mujer lo estudió como quien estudia un pescado para saber si está fresco—. Pescador, por las manos. De una isla pequeña, por la ropa. Sin dinero, por cómo te vestiste. Sin amigos, porque viniste solo.</div>
+            <p>Kael no pudo contradecir nada.</p>
+            <div class="dialog">—¿Y qué sabes de los mapas? —preguntó, desesperado.</div>
+            <p>La mujer dejó de limpiar el vaso. Por un momento, algo cambió en su expresión: no sorpresa, sino reconocimiento.</p>
+            <div class="dialog">—Depende de qué mapas.</div>
+            <div class="dialog">—De una isla que no existe.</div>
+            <p>Hubo un silencio. La mujer dejó el trapo sobre la barra y se acercó, bajando la voz.</p>
+            <div class="dialog">—No hables de eso aquí. —Miró hacia las otras mesas, donde algunos hombres bebían en silencio—. ¿De verdad la buscas?</div>
+            <div class="dialog">—Mi abuela habló de ella antes de morir.</div>
+            <p>La mujer lo evaluó durante un largo momento. Luego suspiró.</p>
+            <div class="dialog">—Te doy una noche gratis. Pero mañana no garantizo nada.</div>
+            <div class="dialog">—Gracias,...</div>
+            <div class="dialog">—Mara. Y tú me debes tu nombre.</div>
+            <div class="dialog">—Kael. De una isla al oeste.</div>
+            <div class="dialog">—No hace falta que digas de dónde vienes. Aquí todos vienen de algún lugar. Lo que importa es a dónde van.</div>
+            <p>Kael durmió esa noche en una cama que crujía como el casco de un barco, pero estaba más cansado para percibirlo. Soñó con islas que no existían en mapas, y con su abuela sonriéndole desde una distancia que no podía alcanzar.</p>
+            <p>A la mañana siguiente, encontró a Mara en la barra, sirviendo el desayuno a un grupo de marineros que hablaban en voz baja.</p>
+            <div class="dialog">—Necesito encontrar el Callejón del Sudeste —dijo Kael, sentándose en un taburete.</div>
+            <div class="dialog">—No puedes encontrarlo. —Mara dejó una taza de té frente a él—. Tienes que dejar que te encuentra.</div>
+            <div class="dialog">—Eso me dijo otro hombre.</div>
+            <div class="dialog">—El mundo está lleno de hombres que dicen cosas que no entienden. —Mara se limpió las manos en el delantal—. Pero te voy a decir una cosa que sí entiendo: el Callejón no es para pescadores sin nombre. Es para gente que busca cosas que otros no quieren que encuentren.</div>
+            <div class="dialog">—¿Tú qué sabes de eso?</div>
+            <div class="dialog">—Lo suficiente para saber que no me metas en problemas. —Lo miró a los ojos—. Tu isla sin nombre. Tu abuela. El mapa. Esto suena a problemas.</div>
+            <div class="dialog">—Solo busco respuestas.</div>
+            <div class="dialog">—Las respuestas son los problemas más peligrosos. —Mara sirvió café a otro cliente—. Porque una vez que las tienes, no puedes devolverlas.</div>
+            <p>Kael entendió el consejo. No lo siguió.</p>
+            <div class="dialog">—¿Conoces a alguien que sepa de mapas? No los normales. Los otros.</div>
+            <p>Mara cerró los ojos por un momento, como si evaluara opciones.</p>
+            <div class="dialog">—Hay un hombre. —Miró hacia la puerta—. Viene los jueves. Trae cosas que no están en venta. No sé su nombre, y no preguntes. Pero si alguien sabe de islas que no existen, es él.</div>
+            <div class="dialog">—¿Cuándo viene?</div>
+            <div class="dialog">—Hoy.</div>
+            <p>Kael sintió que algo se movía en su interior. No esperanza, pero sí una determinación más fuerte.</p>
+            <div class="dialog">—¿Dónde?</div>
+            <div class="dialog">—No te lo voy a decir. Tienes que encontrarlo. —Mara le lanzó una llave oxidada—. Habitación tres. Segunda puerta a la izquierda. Pero mañana no te garantizo nada, y menos si te busca problemas.</div>
+            <div class="dialog">—Gracias, Mara.</div>
+            <div class="dialog">—No me agradezcas todavía. —La mujer volvió a su trabajo—. Y come algo antes de salir. No tienes dinero, pero el té está incluido.</div>
+            <p>Kael salió de la posada con la llave en el bolsillo y una pregunta en la cabeza: ¿realmente estaba haciendo lo correcto, o simplemente estaba siguiendo un mapa hacia problemas que no necesitaba?</p>
+            <p>No tenía respuesta. Pero algo en su interior le decía que no importaba.</p>
+            <p>El Callejón del Sudeste lo encontró dos horas después, cuando dejó de buscarlo. Estaba en una callejuela estrecha entre dos almacenes, tan oscura que nadie la notaba si no sabía mirar. Kael había pasado frente a ella tres veces antes de ver la puerta.</p>
+            <p>Golpeó tres veces. Una voz desde el interior:</p>
+            <div class="dialog">—Si no traes dinero, no entres.</div>
+            <div class="dialog">—No traigo dinero.</div>
+            <div class="dialog">—Entonces largate.</div>
+            <div class="dialog">—Busco una isla que no está en los mapas.</div>
+            <p>Silencio. Luego, el sonido de una cerradura abriéndose.</p>
+            <div class="dialog">—Entra.</div>`,
+            
+            // Capítulo 3
+            `<p>La mañana siguiente traería respuestas, o al menos eso esperaba Kael.</p>
+            <p>Desayunó en la posada: pan duro, queso viejo y un té que sabía a hierbas quemadas. Mara no apareció, pero la llave de su habitación seguía en su bolsillo, lo que significaba que podía quedarse una noche más. No era mucho, pero era suficiente.</p>
+            <p>Salió temprano hacia el Muelle Largo. El sol apenas asomaba cuando llegó, y el muelle ya estaba vivo con actividad: marineros descargando cajas, comerciantes gritando precios, gaviotas peleando por restos de pescado. Kael se abrió paso entre el gentío, buscando algo que no sabía nombrar.</p>
+            <div class="dialog">—¿Buscas algo?</div>
+            <p>Kael se volvió. Un muchacho de quizás catorce años lo miraba con ojos demasiado antiguos para su rostro. Delgado, con el cabello negro repeinado hacia atrás y unos brazos que denunciaban trabajo duro.</p>
+            <div class="dialog">—¿Quién eres?</div>
+            <div class="dialog">—Nadie importante. —El muchacho sonrió—. Pero tú sí buscas algo. Se nota. Tienes la cara de alguien que busca algo que no va a encontrar.</div>
+            <div class="dialog">—¿Por qué dices eso?</div>
+            <div class="dialog">—Porque todos los que buscan algo en el muelle tienen esa cara. —El muchacho se encogió de hombros—. Yo también la tengo. Pero yo busco algo diferente.</div>
+            <div class="dialog">—¿Qué buscas?</div>
+            <div class="dialog">—Una forma de salir de aquí. —El muchacho señaló el horizonte—. Merced es demasiado pequeña para mí. Quiero ver las otras islas. Quiero ver todo.</div>
+            <p>Kael sintió algo común con este muchacho. La sensación de no pertenencia. De querer algo más.</p>
+            <div class="dialog">—Me llamo Kael.</div>
+            <div class="dialog">—Tono. —El muchacho le tendió la mano, con la confianza de quien no conoce el miedo—. ¿Y tú qué buscas, Kael de algún lugar?</div>
+            <div class="dialog">—Busco información. Sobre mapas.</div>
+            <div class="dialog">—¿Mapas? —Los ojos de Tono brillaron—. Hay muchos mapas aquí. Pero los buenos no se compran, se intercambian.</div>
+            <div class="dialog">—¿Sabes dónde puedo encontrar... mapas diferentes?</div>
+            <p>Tono lo estudió por un momento.</p>
+            <div class="dialog">—Depende de qué busque realmente. Porque los mapas normales solo muestran lo que ya existe. Pero tú buscas algo que quizás no existe, ¿verdad?</div>
+            <p>Kael asintió.</p>
+            <div class="dialog">—Una isla. Que no está en ningún registro.</div>
+            <p>Tono silbó.</p>
+            <div class="dialog">—Eso es grande. Muy grande. —Miró a su alrededor, bajando la voz—. Pero hay un hombre. Viene al muelle los martes. Tiene cosas que nadie más tiene. No sé su nombre, pero sé dónde encontrarlo.</div>
+            <div class="dialog">—¿Cómo?</div>
+            <div class="dialog">—Trabajo aquí. Sé todo lo que pasa. —Tono sonrió—. Él viene al final del muelle, cerca de los almacenes viejos. Trae mapas, pero no los muestra a cualquiera. Solo a quienes realmente buscan.</div>
+            <p>Kael sintió que algo se movía en su interior. No esperanza todavía, pero sí una creciente certeza de que estaba en el camino correcto.</p>
+            <div class="dialog">—¿Cuándo viene?</div>
+            <div class="dialog">—Hoy. Pero no puedo garantizar que te hable. —Tono lo miró con curiosidad—. ¿Por qué buscas esa isla?</div>
+            <div class="dialog">—Mi abuela... mencionó algo antes de morir. Una isla que no existe.</div>
+            <div class="dialog">—¿Y tú le crees?</div>
+            <div class="dialog">—No lo sé. —Kael miró el mar—. Pero tengo que saber si tenía razón.</div>
+            <p>Tono asintió, como si entendiera algo que Kael no había dicho.</p>
+            <div class="dialog">—Mi madre me dice que los muertos hablan la verdad cuando ya no tienen nada que perder. Quizás tu abuela estaba tratando de decirte algo.</div>
+            <div class="dialog">—¿Tu madre murió?</div>
+            <div class="dialog">—Hace tres inviernos. —Tono no mostró emoción—. Pero me dejó una cosa: un collar con un símbolo. Dice que es de una isla que no existe.</div>
+            <p>Kael sintió un escalofrío.</p>
+            <div class="dialog">—¿Qué símbolo?</div>
+            <div class="dialog">—No lo sé leer. Pero ella dijo que algún día alguien vendría preguntando por él.</div>
+            <p>Kael extendió la mano.</p>
+            <div class="dialog">—¿Puedo verlo?</div>
+            <p>Tono vaciló. Luego, con cuidado, sacó un collar de debajo de su camisa. Era una simple cuerda con un amuleto de metal oxidado. Y en el centro, había un símbolo: una rama partida por la mitad.</p>
+            <p>El mismo símbolo que había visto en el mapa.</p>
+            <div class="dialog">—¿Dónde conseguiste esto? —preguntó Kael, su voz controlándose.</div>
+            <div class="dialog">—Mi madre lo tenía. Dice que era de su familia. —Tono lo miró—. ¿Por qué? ¿Lo conoces?</div>
+            <p>Kael no sabía qué responder. Todo estaba conectado. El mapa, el símbolo, la isla. Y ahora este muchacho con el mismo símbolo que su abuela había tenido.</p>
+            <div class="dialog">—Creo que sí. —Kael devolvió el collar—. Creo que estamos buscando lo mismo.</div>
+            <p>Tono sonrió.</p>
+            <div class="dialog">—Entonces quizás necesitamos ayuda mutua. Yo tengo el símbolo. Tú tienes el mapa. Quizás juntos podemos encontrar lo que ambos buscan.</div>
+            <p>Kael asintió. Por primera vez desde que había llegado a Merced, sintió que no estaba solo.</p>
+            <div class="dialog">—Gracias, Tono.</div>
+            <div class="dialog">—No me agradezcas todavía. —El muchacho señaló el final del muelle—. El hombre viene al atardecer. Si realmente quieres encontrar respuestas, ve a buscarlo. Pero ten cuidado: él no habla gratis, y no todos los que lo encuentran quedan igual que antes.</div>
+            <p>Kael miró hacia el final del muelle, donde los almacenes viejos proyectaban sombras largas bajo el sol de la tarde.</p>
+            <div class="dialog">—¿Cómo lo reconoceré?</div>
+            <div class="dialog">—Lleva un sombrero extraño. Y siempre mira hacia el mar, como si esperara a alguien que nunca llega. —Tono sonrió—. Y si te mira directamente a los ojos, no apartes la mirada. Él respeta a quienes no tienen miedo.</div>
+            <p>Kael asintió. Tenía un plan.</p>
+            <div class="dialog">—¿Y tú qué obtendrás de esto? —preguntó, mirando a Tono.</div>
+            <div class="dialog">—Yo solo quiero ver el mundo. —El muchacho encogió los hombros—. Pero si tú vas a buscar una isla, quizás pueda ir contigo. Yo también quiero saber qué hay más allá de lo que muestran los mapas.</div>
+            <p>Kael sonrió. Por primera vez en mucho tiempo, sintió algo parecido a la esperanza.</p>
+            <div class="dialog">—Si encuentro esa isla, vendrás conmigo.</div>
+            <div class="dialog">—Entonces buena suerte, Kael de algún lugar. La vas a necesitar.</div>
+            <p>Y con eso, Tono desapareció entre el gentío del muelle, dejando a Kael con más preguntas que respuestas, pero también con algo que no había tenido antes: un aliado.</p>
+            <p>El atardecer se acercaba. Y con él, las respuestas que buscaba.</p>`
+        ];
+        
+        // Chapter 4: El Primer Indicio
+        contenidoCapitulos[3] = `
+            <p>El hombre del Callejón del Sudeste apareció al atardecer, como Tono había dicho.</p>
+            <p>Kael lo vio llegar desde la puerta de la posada: un hombre viejo, con un sombrero extraño que tapaba la mitad de su rostro. Caminaba lento, como si cada paso le costara esfuerzo, pero sus ojos se movían constantemente, evaluando todo alrededor.</p>
+            <p>Kael salió de la posada y lo siguió, manteniendo distancia. El hombre no miró atrás, pero Kael sintió que sabía que lo seguían.</p>
+            <p>El hombre llegó al final del muelle, cerca de los almacenes viejos. Se sentó en un barril vacío y esperó.</p>
+            <p>Kael se acercó.</p>
+            <div class="dialog">—¿Busca algo? —preguntó el hombre sin mirarlo.</div>
+            <div class="dialog">—Busco una isla que no está en los mapas.</div>
+            <p>El hombre se volvió. Sus ojos eran grises, como el acero frío.</p>
+            <div class="dialog">—Otra persona buscó esa isla. Hace un año.</div>
+            <div class="dialog">—¿Qué pasó con esa persona?</div>
+            <div class="dialog">—Murió. —El hombre no mostró emoción—. Nunca volvió.</div>
+            <p>Kael sintió un escalofrío.</p>
+            <div class="dialog">—¿Dónde fue?</div>
+            <div class="dialog">—A las Ruinas de Muerto. —El hombre lo miró fijo—. ¿Tú también vas a ir allá?</div>
+            <div class="dialog">—Si tengo que hacerlo.</div>
+            <p>El hombre asintió lentamente.</p>
+            <div class="dialog">—Entonces lleva esto. —Le tiró un papel—. Es un mapa parcial de las Ruinas. No es útil, pero te ayudará a llegar allá.</div>
+            <div class="dialog">—¿Por qué me ayuda?</div>
+            <div class="dialog">—No te ayudo. Solo me debo un favor a alguien que ya no puede cobrarlo. —El hombre se levantó—. Tú tienes el mismo símbolo que él, ¿verdad?</div>
+            <div class="dialog">—¿Qué símbolo?</div>
+            <div class="dialog">—Una rama partida. En tu collar.</div>
+            <p>Kael se tocó instintivamente el pecho, donde estuviera el collar con el símbolo que Tono le había mostrado.</p>
+            <div class="dialog">—¿Lo conoces?</div>
+            <div class="dialog">—Demasiado bien. —El hombre comenzó a alejarse—. Si alguien te pregunta, no digas que te hablo. Algunos secretos valen más que vidas.</div>
+            <p>Y se fue, desapareciendo entre las sombras del muelle.</p>
+            <p>Kael se quedó allí, con el papel en la mano y más preguntas que antes.</p>
+            <p>Volvió a la posada y abrió el papel. Era un mapa diferente al suyo. Mostraba las Ruinas de Muerto, y en el centro de las ruinas, un símbolo: una rama partida por la mitad.</p>
+            <p>El mismo símbolo.</p>
+            <p>A la mañana siguiente, Kael salió temprano hacia el muelle. Buscó a Tono.</p>
+            <div class="dialog">—¿Conoces las Ruinas de Muerto? —preguntó.</div>
+            <p>Tono asintió, su rostro de pronto serio.</p>
+            <div class="dialog">—Isla abandonada. Nadie va allá.</div>
+            <div class="dialog">—Yo voy a ir.</div>
+            <div class="dialog">—¿Por qué?</div>
+            <div class="dialog">—Alguien más fue. Hace un año. Murió allá.</div>
+            <p>Tono se calló. Luego, despacio, sacó su collar.</p>
+            <div class="dialog">—Mi madre me dio esto. Dice que es de una isla que no existe. Quizás... quizás esa isla es la que buscas.</div>
+            <p>Kael miró el símbolo. Una rama partida por la mitad.</p>
+            <div class="dialog">—Creo que sí.</div>
+            <div class="dialog">—Entonces voy contigo.</div>
+            <div class="dialog">—No es seguro.</div>
+            <div class="dialog">—Nada es seguro. —Tono sonrió—. Pero al menos no estaré solo.</div>
+            <p>Kael asintió. Por primera vez, no estaba solo en esta búsqueda.</p>
+            <div class="dialog">—Partimos mañana. Temprano.</div>
+            <div class="dialog">—Partidos.</div>
+            <p>Y así, con un nuevo aliado y un nuevo destino, Kael se preparó para el próximo capítulo de su viaje.</p>`;
+
+        // Chapter 5: El Faro
+        contenidoCapitulos[4] = `
+            <p>Antes de partir hacia las Ruinas de Muerto, Kael necesitaba una cosa: respuestas.</p>
+            <p>El Faro de la Sierpe estaba en la colina más alta de Merced, apuntando hacia el mar como un dedo acusador contra el cielo. Era el faro operativo más antiguo del archipiélago, y según Mara, el lugar donde los Keeper guardaban sus secretos.</p>
+            <p>Kael subió la colina con Tono a su lado. El muchacho no había dormido, nervioso por el viaje que venía.</p>
+            <div class="dialog">—Los Keeper no hablan fácil —dijo Tono—. Mi madre me contó que hay cosas allí que nadie puede ver.</div>
+            <div class="dialog">—Solo necesito un mapa.</div>
+            <div class="dialog">—No tendrán mapas de cosas que no existen.</div>
+            <p>El faro era una torre de piedra negra, con una llama que nunca se apagaba en la cima. A su alrededor, un pequeño edificio donde vivían los Keeper. Kael contó cinco figuras con mantos grises que se movían en silencio.</p>
+            <p>La puerta estaba abierta.</p>
+            <div class="dialog">—Buscaré solo —dijo Kael a Tono—. Espera aquí.</div>
+            <p>Entró.</p>
+            <p>El interior olía a viejo: papel húmedo, tinta seca, y algo más. Algo como tiempo condensado. Las paredes estaban cubiertas de estanterías repletas de pergaminos, mapas, y libros deteriorados.</p>
+            <p>Un Keeper se acercó. Era viejo, con ojos ciegos que parecían ver a través de todo.</p>
+            <div class="dialog">—Buscas algo —dijo. No era una pregunta.</div>
+            <div class="dialog">—Busco información. Sobre una isla.</div>
+            <div class="dialog">—Todas las islas están en los mapas.</div>
+            <div class="dialog">—Esta no.</div>
+            <p>El Keeper ciego se quedó quieto.</p>
+            <div class="dialog">—Hay islas que prefieren no ser encontradas. Y hay otras que fueron encontradas, pero luego olvidadas. —Lo miro con esos ojos vacíos—. ¿Cuál buscas tú?</div>
+            <div class="dialog">—La séptima isla.</div>
+            <p>Hubo un silencio. Luego, como si algo hubiera cambiado, el Keeper hizo un gesto.</p>
+            <div class="dialog">—No está aquí. Pero su símbolo está en otro lugar.</div>
+            <div class="dialog">—Qué símbolo?</div>
+            <div class="dialog">—Una rama partida. Como la que llevas en tu bolsillo.</div>
+            <p>Kael sintió un escalofrío.</p>
+            <div class="dialog">—Cómo lo sabe?</div>
+            <div class="dialog">—Mi maestro me enseñó. Antes de los Keeper, había otros. —El Keeper bajó la voz—. Algunos aún guardan los secretos de antes.</div>
+            <div class="dialog">—Dónde voy?</div>
+            <div class="dialog">—Las Ruinas de Muerto. —El Keeper lo miró fijo—. Pero allí no encontrarás la isla. Encontrarás el camino hacia ella.</div>
+            <div class="dialog">—Qué quiere decir?</div>
+            <div class="dialog">—El mapa de tu bolsillo muestra la isla. Pero para llegar allí, necesitas unas llaves. Las Ruinas tienen una. Y alguien te espera allí.</div>
+            <div class="dialog">—Quién?</div>
+            <div class="dialog">—No puedo decir. —El Keeper comenzó a alejarse—. Pero el símbolo que buscas... es más antiguo que las islas. Más antiguo que el mar.</div>
+            <p>Kael salió del faro con más preguntas que respuestas.</p>
+            <p>Tono lo esperaba fuera.</p>
+            <div class="dialog">—Qué te dijeron?</div>
+            <div class="dialog">—Que necesito una llave.</div>
+            <div class="dialog">—Qué llave?</div>
+            <div class="dialog">—No lo sé. —Kael miró hacia el muelle—. Pero voy a encontrarla.</div>
+            <p>El barco hacia las Ruinas zarpaba en una hora. Kael tenía una hora para prepararse.</p>
+            <p>En algún lugar de las Ruinas de Muerto, había una respuesta. Y quizás, algo más.</p>
+            <p>La llave de todo.</p>`;
+
+        // Chapter 6: El Viaje
+        contenidoCapitulos[5] = `
+            <p>El barco era pequeño, apenas suficiente para una tripulación de cinco. El Capitán era un hombre llamado Gor, con una cicatriz que le cruzaba la cara como un río seco.</p>
+            <div class="dialog">—Las Ruinas de Muerto no son lugar para niños —dijo, mirando a Tono.</div>
+            <div class="dialog">—No soy niño —respondió Tono.</div>
+            <div class="dialog">—¿Estás seguro? —Gor miró a Kael—. La gente no vuelve de allá.</div>
+            <div class="dialog">—Alguien volvió una vez. Hace un año.</div>
+            <p>El rostro de Gor cambió.</p>
+            <div class="dialog">—¿Conoces a ese hombre?</div>
+            <div class="dialog">—Murió allá.</div>
+            <p>Hubo un silencio. Gor asintió.</p>
+            <div class="dialog">—Sube. Pero no digas que no te avisé.</div>
+            <p>El barco salió del muelle cuando el sol comenzaba a caer. Kael vio a Mercedes hacerse pequeña detrás de ellos, sus luces reduciéndose a puntos en la distancia.</p>
+            <p>Tono se sentó a su lado, con el collar en la mano.</p>
+            <div class="dialog">—Mi madre me dio esto antes de morir. —Lo miró—. Decía que un día alguien vendría a buscarlo.</div>
+            <div class="dialog">—Creo que ese día es hoy.</div>
+            <p>El viaje duraba tres horas. Las Ruinas estaban al norte, más allá de las rutas normales.</p>
+            <p>A mitad de camino, el mar cambió. Las olas se hicieron más grandes, el viento más frío.</p>
+            <div class="dialog">—Pasan cerca de las Ruinas —dijo Gor—. Siempre pasan.</div>
+            <div class="dialog">—Qué pasa?</div>
+            <div class="dialog">—Nadie sabe. Pero los marineros evitar pasar allá de noche.</div>
+            <p>Kael miró hacia el norte. Alla, apenas visible, había una isla oscura contra el cielo. Las Ruinas de Muerto.</p>
+            <p>El barco llegó al anochecer. La isla era pequeña, cubierta de vegetación muerta y piedras antiguas.</p>
+            <div class="dialog">—Vuelvo en una hora —dijo Gor—. Ni un minuto más.</div>
+            <p>Kael y Tono bajaron a la playa. La arena era negra, fría.</p>
+            <p>Las ruinas estaban en el centro. Piedras que no tenían forma reconocible, cubiertas de musgo y tiempo.</p>
+            <div class="dialog">—Mi madre habla de este lugar —susurró Tono—. Decía que aquí hay secretos.</p>
+            <p>Kael encendió su linterna y avanzó hacia las ruinas.</p>
+            <p>Y entonces lo vio.</p>
+            <p>En el centro de las ruinas, había un campamento viejo. Carpas podridas, una olla oxidada, y un diario.</p>
+            <p>El diario del hombre que había muerto.</p>
+            <p>Kael lo abrió. Las páginas estaban húmedas, pero la escritura aún era legible.</p>
+            <p>"Llegué a las Ruinas. Aquí está el símbolo. La rama está partida, pero algo quedó. Necesito encontrar la otra mitad."</p>
+            <p>"Hay algo en esta isla. Algo que no quiere ser encontrado."</p>
+            <p>"El símbolo de la rama partida está en las Ruinas. Y hay algo más: el Sello."</p>
+            <p>"El Sello Gris. Los que protegen los secretos."</p>
+            <p>"Mañana busco la otra mitad."</p>
+            <p>Kael levantó la mirada.</p>
+            <div class="dialog">—Encontramos algo?</div>
+            <div class="dialog">—Un diario. —Kael lo guardó—. El hombre que vino antes de mí. Escribió esto antes de morir.</div>
+            <p>Tono se acercó.</p>
+            <div class="dialog">—Qué dice?</div>
+            <div class="dialog">—Que hay algo en esta isla. Algo que él llamaba "el Sello".</div>
+            <div class="dialog">—Mi madre me habló del Sello. —Tono palideció—. Decía que hay personas que protegen secretos. Secretos muy antiguos.</div>
+            <p>Kael continuó hojeando el diario.</p>
+            <p>En la última página, había una última instrucción:</p>
+            <p>"El símbolo está en el lugar donde la rama nunca se rompió completamente. Busca la mitad que falta."</p>
+            <p>Kael miró a su alrededor.</p>
+            <div class="dialog">—Estás buscando algo.</div>
+            <div class="dialog">—El final del diario.</div>
+            <p>"La rama nunca se rompió completamente." significaba que había una segunda mitad del símbolo.</p>
+            <p>Y entonces, desde las sombras, una voz:</p>
+            <div class="dialog">—Buscan algo que nunca encontrarán.</div>
+            <p>Kael se volvió. Alla, de pie entre las ruinas, había una figura.</p>
+            <div class="dialog">—Quién es? —preguntó Kael.</div>
+            <p>La figura no respondió.</p>`;
+
+        // Chapter 7: Las Ruinas
+        contenidoCapitulos[6] = `
+            <p>La figura salió de las sombras.</p>
+            <p>Era un hombre, o lo que quedaba de él. Viejo, con una cara que parecía esculpida por el tiempo. Sus ojos eran grises, fríos como acero.</p>
+            <div class="dialog">—Llegan tarde —dijo—. El que buscó esto, murió.</div>
+            <div class="dialog">—Quién eres? —preguntó Kael.</div>
+            <div class="dialog">—Alguien que espera.</div>
+            <div class="dialog">—Esperas a quién?</div>
+            <div class="dialog">—A quién tenga el símbolo. —El hombre miró el collar de Tono—. Una rama partida. La misma que el otro tuvo.</div>
+            <div class="dialog">—Conocías a ese hombre?</div>
+            <div class="dialog">—Lo vi llegar. Lo vi partir. Lo vi morir. —El hombre se acercó—. Pero él encontró algo antes de eso.</div>
+            <div class="dialog">—El diario?</div>
+            <div class="dialog">—El diario solo dice lo que él quiso decir. —El hombre extendió la mano—. Pero el símbolo... el verdadero símbolo... no está en el diario.</div>
+            <div class="dialog">—Dónde está?</div>
+            <p>El hombre señaló las ruinas.</p>
+            <div class="dialog">—Aquí. En el lugar donde todo comenzó.</div>
+            <p>Kael miró a su alrededor. Las ruinas eran solo piedras viejas, musgo.</p>
+            <div class="dialog">—No hay nada aquí.</p>
+            <div class="dialog">—Hubo algo. Antes de los Keeper. Antes del Consejo. —El hombre lo miró—. Antes de todo lo que conoces.</div>
+            <div class="dialog">—Qué era este lugar?</div>
+            <div class="dialog">—El principio. El lugar donde la primera rama se partió. —El hombre bajó la voz—. Los que protegen el secreto... lo hacen desde aquí.</div>
+            <div class="dialog">—El Sello Gris?</div>
+            <p>El hombre asintió.</p>
+            <div class="dialog">—Tu abuela... ella sabía. Por eso te envió a buscar.</div>
+            <div class="dialog">—Mi abuela murió hace dos inviernos.</p>
+            <div class="dialog">—Ella sabía que volverías. Por eso te enseñó el mapa.</div>
+            <p>Kael sintió un escalofrío.</p>
+            <div class="dialog">—Conocías a mi abuela?</div>
+            <div class="dialog">—Todos los que protegen el símbolo se conocen. —El hombre leyó el diario—. El hombre que vino antes intentó encontrar la otra mitad. No lo logró.</div>
+            <div class="dialog">—Por qué?</div>
+            <div class="dialog">—因为 se perdió en el camino.</div>
+            <div class="dialog">—El camino a la isla?</div>
+            <p>El hombre no respondió. En cambio, señaló una piedra en el centro de las ruinas.</p>
+            <div class="dialog">—Allí. Busca allí.</div>
+            <p>Kael se acercó a la piedra. Era diferente a las demás: más lisa, con un símbolo grabado.</p>
+            <p>Una rama partida. Exactamente igual a la del collar de Tono.</p>
+            <p>Pero había algo más: una línea en el centro, como si la rama pudiera separarse.</p>
+            <div class="dialog">—Está partida por la mitad —dijo Kael.</div>
+            <div class="dialog">—Entonces busca la otra mitad.</div>
+            <p>Kael tocò la piedra. Estaba fría, más fría que el resto.</p>
+            <p>Y entonces, con un click casi inaudible, la piedra se movió.</p>
+            <p>Debajo, había un espacio. Y dentro, un pedazo de metal.</p>
+            <p>Kael lo sacó.</p>
+            <p>Era la otra mitad de la rama. Juntándola con el collar, ahora estaba completa.</p>
+            <p>El hombre asintió.</p>
+            <div class="dialog">—Ahora tienes la llave. Pero aún necesitas la puerta.</div>
+            <div class="dialog">—Qué puerta?</div>
+            <div class="dialog">—La isla. —El hombre comenzó a desaparecer en las sombras—. Hay una isla que no está en los mapas. Y tu abuela... ella estaba allá una vez.</div>
+            <div class="dialog">—Espera!</div>
+            <p>Pero el hombre ya no estaba allá.</p>
+            <p>Kael miró la rama completa en su mano. Y luego, a Tono.</p>
+            <div class="dialog">—Ahora qué?</div>
+            <div class="dialog">—Ahora encontramos la isla —dijo Tono—. Mi madre me dijo que un día encontraríamos la isla.</div>
+            <p>Kael asintió.</p>
+            <p>Tenían la llave. Ahora necesitaban la puerta.</p>
+            <p>Y en algún lugar, allá afuera, había una isla que esperaba ser encontrada.</p>`;
+
+        // Chapter 8: El Observador
+        contenidoCapitulos[7] = `
+            <p>Kael volvió al barco con la rama completa en la mano.</p>
+            <p>Gor lo miró con ojos grandes.</p>
+            <div class="dialog">—Encontraste algo.</div>
+            <div class="dialog">—Una respuesta.</div>
+            <div class="dialog">—No preguntes si no quieres más preguntas.</div>
+            <p>El barco comenzó el viaje de regreso. Pero algo estaba mal. El viento cambió, el mar se puso peor.</p>
+            <div class="dialog">—Tormenta viene —dijo Gor—. Tenemos que esperar.</div>
+            <p>No había ninguna bahía donde esconderse. Solo la playa de las Ruinas.</p>
+            <div class="dialog">—Aquí está seguro? —preguntó Tono.</div>
+            <div class="dialog">—No hay seguro aquí.</div>
+            <p>La tormenta llegó rápida. Lluvia, viento, olas que amenazaban contra el barco.</p>
+            <p>Kael miró hacia las Ruinas.</p>
+            <p>Y allá, en la orilla, había una figura.</p>
+            <p>El mismo hombre de antes. Pero ahora, con la tormenta, Kael podía verle mejor.</p>
+            <div class="dialog">—Está esperándonos —dijo Kael.</p>
+            <div class="dialog">—Quién es? —preguntó Tono.</div>
+            <div class="dialog">—No lo sé. Pero tiene respuestas.</div>
+            <p>Kael saltó del barco y nadó hacia la orilla. La lluvia era dura, el mar más duro.</p>
+            <p>El hombre lo esperaba.</p>
+            <div class="dialog">—Tu tienes la rama completa —dijo—. Pero aún no puedes ir allá.</div>
+            <div class="dialog">—Por qué?</div>
+            <div class="dialog">—Porque no estás listo.</div>
+            <div class="dialog">—Cómo me preparo?</div>
+            <div class="dialog">—Tienes que ir al Consejo. Y decirles lo que sabes.</div>
+            <div class="dialog">—El Consejo? —Kael negó—. No me van a escuchar.</div>
+            <div class="dialog">—Te van a escuchar cuando uses lo que encontraste. —El hombre le dio—. Tu abuela... ella intentó lo mismo. Antes de ti.</div>
+            <div class="dialog">—Mi abuela estuvo aquí?</div>
+            <div class="dialog">—Una vez. Hace mucho tiempo.</div>
+            <div class="dialog">—Por qué no llegó a la isla?</div>
+            <div class="dialog">—Porque el camino se perdió. —El hombre lo miró—. Pero tú puedes encontrarlo. Con la rama completa.</div>
+            <div class="dialog">—Cómo?</div>
+            <div class="dialog">—El Consejo sabe. Han sabido desde el principio.</div>
+            <p>Kael no entendía.</p>
+            <div class="dialog">—Por qué el Consejo ocultaría una isla?</div>
+            <div class="dialog">—No es una isla lo que oculta. Es lo que hay en ella. —El hombre desapareció en la tormenta—. Ve al Consejo. Cuenta lo que sabes. Y siempre.</div>
+            <p>La tormenta pasó después de una hora.</p>
+            <p>Kael volvió al barco, con más preguntas.</p>
+            <p>Tono lo esperaba.</p>
+            <div class="dialog">—Qué pasó?</div>
+            <div class="dialog">—Tengo que ir al Consejo.</div>
+            <div class="dialog">—El Consejo de las Tres Velas?</div>
+            <div class="dialog">—Sí.</div>
+            <div class="dialog">—No te van a escuchar.</div>
+            <div class="dialog">—Tienen que hacerlo.</div>
+            <p>El barco zarpó hacia Merced. Detrás de ellos, las Ruinas de Muerto desaparecían en la niebla.</p>
+            <p>Kael miró el collar en su mano. La rama completa.</p>
+            <p>Y en algún lugar profundo de su mente, una sensación: ya había estado aquí antes. O quizás, vendría de nuevo.</p>
+            <p>El Acto 2 había terminado. Ahora comenzaba el verdadero viaje.</p>`;
+
+        // Chapter 9: El Diario
+        contenidoCapitulos[8] = `
+            <p>De vuelta en Merced, Kael pasó tres días leyendo el diario del hombre que había llegado antes.</p>
+            <p>Su nombre era Maren. Venía de una isla al sur, como Kael. También pescador.</p>
+            <p>El diario contaba su viaje:</p>
+            <p>"Llegué a Merced siguiendo un rumor. Mi padre me habló de una isla que no existe."</p>
+            <p>"Encontré a una mujer en el Callejón. Me dio un mapa."</p>
+            <p>"El mapa mostraba una isla. Ninguna isla."</p>
+            <p>"Fui al Faro. Los Keeper me echaron."</p>
+            <p>"Encontré a otro hombre. Tiene un símbolo como el mío. No me dijo su nombre."</p>
+            <p>"Llegó el día de partir a las Ruinas."</p>
+            <p>"En las Ruinas encontré al hombre de las sombras. Me dio una elección: buscar la isla o voltar."</p>
+            <p>"Elegí buscar."</p>
+            <p>"Algo salió mal. No encontré la puerta."</p>
+            <p>"Encontré a otros. Querían ayudarme, pero yo estaba muy lejos."</p>
+            <p>"Y ahora, mientras escribo esto, sé que no tengo mucho tiempo."</p>
+            <p>"El símbolo está en mi bolsillo. Cuando me encuentre alguien, dígale que la rama..."</p>
+            <p>"Y que hay una puerta. Solo que necesita una llave."</p>
+            <p>"Y que la llave es esto."</p>
+            <p>Kael levantó la mirada.</p>
+            <div class="dialog">—Tenía la clave —dijo a Tono—. Pero no la usó bien.</div>
+            <div class="dialog">—Qué dice?</div>
+            <div class="dialog">—Que hay una puerta. Y una llave.</div>
+            <div class="dialog">—La isla?</div>
+            <div class="dialog">—Sí. La isla está allá. Pero el camino está bloqueado.</div>
+            <div class="dialog">—Cómo lo desbloqueamos?</div>
+            <div class="dialog">—No lo sé. —Kael guardó el diario—. Pero alguien sabe.</div>
+            <div class="dialog">—Quién?</div>
+            <div class="dialog">—El Consejo.</div>
+            <p>Tono lo miró.</p>
+            <div class="dialog">—Estás seguro?</div>
+            <div class="dialog">—No. Pero es lo único que queda.</div>
+            <div class="dialog">—Entonces vamos al Consejo.</div>
+            <div class="dialog">—No como pescador. Como alguien con respuestas.</div>
+            <p>Kael se levantó.</p>
+            <div class="dialog">—Tengo la rama completa. Y el diario. Y una historia que contar.</div>
+            <p>Tono asintió.</p>
+            <div class="dialog">—Entonces cuenta la verdad. Y veamos si el Consejo escucha.</div>`;
+
+        // Chapter 10: La Decisión
+        contenidoCapitulos[9] = `
+            <p>Había dos caminos.</p>
+            <p>Kael los miró: podía volver a su isla, intentar una vida normal. O podía ir al Consejo y decir la verdad.</p>
+            <p>Tono lo esperaba en la puerta de la posada.</p>
+            <div class="dialog">—Estás listo? —preguntó.</div>
+            <div class="dialog">—No. —Kael salió—. Pero voy de todos modos.</div>
+            <p>El Consejo de las Tres Velas se reunía en la Casa del Consejo, en el centro de Merced. Un edificio de piedra blanca que parecía fuera de lugar entre las construcciones de madera.</p>
+            <div class="dialog">—No puedes entrar así —dijo el guardia—. Tienes que tener una audiencia.</div>
+            <div class="dialog">—Dile a Varn que tengo información sobre la isla oculta.</div>
+            <p>El guardia lo miró. Luego entró.</p>
+            <p>Vino un hombre alto, con ojos de político.</p>
+            <div class="dialog">—Tú eres el que pregunta sobre la isla?</div>
+            <div class="dialog">—Sí.</div>
+            <div class="dialog">—Soy Varn. Representante de Merced. —Lo miró de arriba abajo—. ¿De verdad tienes información?</div>
+            <div class="dialog">—De verdad.</div>
+            <p>Varn lo estudió.</p>
+            <div class="dialog">—Una audiencia. Mañana. Pero no vengas con mentiras.</div>
+            <div class="dialog">—Las mentiras ya no importan.</div>
+            <div class="dialog">—Deberían.</div>
+            <p>Kael volvió a la posada.</p>
+            <p>Mara lo esperaba.</p>
+            <div class="dialog">—Vas a ir? —preguntó.</div>
+            <div class="dialog">—Sí.</div>
+            <div class="dialog">—Sabes lo que puedes perder?</div>
+            <div class="dialog">—Mi isla tiene un nombre que nadie conoce. —Kael la miró—. Pero si no intento, siempre será sin nombre.</div>
+            <p>Mara asintió.</p>
+            <div class="dialog">—Tu abuela estaría orgullosa.</div>
+            <div class="dialog">—No lo sé. Pero voy a intentarlo.</div>
+            <p>Por la noche, Kael miró la rama completa en su mano.</p>
+            <p>La puerta estaba allá. Solo necesitaba alguien que la abriera.</p>
+            <p>Mañana, el Consejo escucharía. O no.</p>
+            <p>Pero Kael ya había perdido demasiado tiempo.</p>
+            <p>Mañana, todo cambiaba.</p>`;
+
+        // Chapter 11: El Consejo
+        contenidoCapitulos[10] = `
+            <p>La Casa del Consejo estaba fría.</p>
+            <p>Kael entró con la rama completa en el bolsillo y el diario en la mano. Detrás, Tono.</p>
+            <p>Tres hombres lo miraban desde una mesa en forma de U. Varn, el de Merced. Otro de Altearciso. Y otro de Costero, callado.</p>
+            <div class="dialog">—Tienes información —dijo Varn.</div>
+            <div class="dialog">—Tengo la verdad.</div>
+            <p>Hubo un silencio. Luego, Varn sonrió.</p>
+            <div class="dialog">—La verdad no siempre se puede decir.</div>
+            <div class="dialog">—Esta vez sí.</div>
+            <p>Kael abrió el diario.</p>
+            <div class="dialog">—Un hombre llamado Maren murió buscando esta isla. Hizo tres años.</div>
+            <div class="dialog">—No tenemos registro de eso —dijo el representante de Alte.</div>
+            <div class="dialog">—Porque lo borraron. —Kael los miró uno por uno—. Ustedes sabían.</div>
+            <p>Varn no movió ni un músculo.</p>
+            <div class="dialog">—Explica.</div>
+            <p>Kael les contó todo: el mapa, el vendedor, la posada, el hombre del Callejón, las Ruinas, el Observador.</p>
+            <p>Cuando terminó, el silencio era pesado.</p>
+            <div class="dialog">—Estás saying —dijo Varn despacio— que el Consejo ocultó una isla?</div>
+            <div class="dialog">—Estoy diciendo que alguien la ocultó. Y que Ustedes sabían.</div>
+            <p>El representante de Costero finalmente habló.</p>
+            <div class="dialog">—Hay cosas que tienen que rester ocultas. Por seguridad.</div>
+            <div class="dialog">—Por qué?</div>
+            <div class="dialog">—Hay secretos que pueden destruir el equilibrio.</div>
+            <div class="dialog">—Qué equilibrio? —Kael avanzó—. Ustedes protegen un secreto mientras la gente muere buscándolo!</div>
+            <div class="dialog">—No puedes entender —dijo Varn—. Esta isla.. no es cualquier isla.</div>
+            <div class="dialog">—Por qué?</div>
+            <div class="dialog">—Porque allá hay algo que no puede ser encontrado. Por el bien de todos.</div>
+            <div class="dialog">—Qué hay allá?</div>
+            <p>Varn lo miró.</p>
+            <div class="dialog">—No lo sabemos. Pero lo que sabemos es que cuando alguien intenta ir, pierde.</div>
+            <div class="dialog">—Yo no voy a perder.</div>
+            <div class="dialog">—Ya casi pierdes. —Varn se levantó—. Tu estás aquí. Con la llave. Y con el diario de un hombre que murió.</div>
+            <div class="dialog">—Entonces ayúdeme.</div>
+            <div class="dialog">—No podemos.</div>
+            <div class="dialog">—Por qué?</div>
+            <div class="dialog">—Porque si te ayudamos, más personas van a buscar. Y más personas van a morir.</div>
+            <p>Kael entendió. El Consejo tenía miedo. Miedo del poder que la isla podía tener.</p>
+            <div class="dialog">—Pero yo no busco poder. Busco respuestas.</div>
+            <div class="dialog">—Las respuestas pueden ser más peligrosas.</div>
+            <div class="dialog">—No más que el silencio.</div>
+            <p>Hubo otro silencio. Luego, el representante de Alte finalmente habló.</p>
+            <div class="dialog">—Hay una posibilidad.</div>
+            <p>Todos lo miraron.</p>
+            <div class="dialog">—El símbolo. —Lo miró—. Es real?</div>
+            <p>Kael sacó la rama.</p>
+            <div class="dialog">—Sí.</div>
+            <div class="dialog">—Entonces hay una tercera vía. —El hombre lo miró—. No vamos a darte permiso para buscar. Pero tampoco vamos a detenerte.</div>
+            <div class="dialog">—Qué quiere decir?</div>
+            <div class="dialog">—Que busques por tu cuenta. Con tu propio riesgo.</div>
+            <div class="dialog">—No me pueden ayudar?</div>
+            <div class="dialog">—Ya te ayudamos. —Varn asintió—. Te estuvimos ayudando desde el principio.</div>
+            <p>Kael no entendió.</p>
+            <div class="dialog">—El hombre del Callejón —dijo Costero—. Lo conocen?</div>
+            <p>Kael lo pensó. Todos tenemos secretos. Este era uno que tenían que guardar.</p>
+            <p>Kael salió del Consejo con más preguntas.</p>
+            <p>Tono lo esperaba afuera.</p>
+            <div class="dialog">—Qué pasó?</div>
+            <div class="dialog">—Que tengo permiso para buscar.</div>
+            <div class="dialog">—Solo eso?</div>
+            <div class="dialog">—Solo eso.</div>
+            <p>Pero había más. Algo que Varn no dijo.</p>
+            <p>Y Kael lo sabría pronto.</p>`;
+
+        // Chapter 12: La Verdad
+        contenidoCapitulos[11] = `
+            <p>La noche después del Consejo, Kael no pudo dormir.</p>
+            <p>Algo estaba mal. Varn había dicho algo que no cuadraba.</p>
+            <p>"Te estuvimos helping desde el principio."</p>
+            <p>¿Ayudando? ¿A él? ¿Un pescador sin nombre?</p>
+            <p>A la mañana siguiente, volvió a la posada.</p>
+            <p>Mara lo esperaba con una cara extraña.</p>
+            <div class="dialog">—Alguien te busca.</div>
+            <div class="dialog">—Quién?</div>
+            <div class="dialog">—No sé. Pero dejó esto.</div>
+            <p>Era un pedazo de papel. Solo había una palabra:</p>
+            <p>"Rama."</p>
+            <p>Kael salió corriendo.</p>
+            <p>En la puerta, había un hombre. Viejo, con ojos grises.</p>
+            <div class="dialog">—Tú eres el de la rama —dijo.</div>
+            <div class="dialog">—Quién es?</div>
+            <div class="dialog">—Alguien que ya no debería existir.</div>
+            <div class="dialog">—El Observador?</div>
+            <div class="dialog">—Puedo ser muchas cosas. Pero ahora soy el que te va a decir la verdad.</div>
+            <p>El hombre caminó hacia el muelle. Kael lo siguió.</p>
+            <div class="dialog">—El Consejo miente —dijo el hombre—. Siempre han mentido.</div>
+            <div class="dialog">—Sobre la isla?</div>
+            <div class="dialog">—Sobre todo.</div>
+            <p>Se sentaron en un rincón del muelle.</p>
+            <div class="dialog">—Tu abuela —dijo el hombre—. Ella venía allá.</div>
+            <div class="dialog">—Dónde?</div>
+            <div class="dialog">—A las Ruinas. Antes de ti. Antes de Maren.</p>
+            <div class="dialog">—Ella encontró algo?</div>
+            <div class="dialog">—La misma llave que tú encontraste. Pero ella no la usó.</div>
+            <div class="dialog">—Por qué?</div>
+            <div class="dialog">—Porque el camino no estaban listo.</div>
+            <div class="dialog">—Y ahora?</div>
+            <div class="dialog">—Ahora está listo. —El hombre lo miró—. Tú tienes todo lo que necesitas.</div>
+            <div class="dialog">—Entonces puedo ir?</div>
+            <div class="dialog">—Puedes intentar. Pero hay algo que tienes que saber primero.</div>
+            <div class="dialog">—Qué?</div>
+            <div class="dialog">—La isla no es lo que piensas.</div>
+            <div class="dialog">—Qué es?</div>
+            <div class="dialog">—No es una isla. Es un lugar. Un lugar que fue escondido antes de que existieran las islas.</div>
+            <p>Kael sintió un escalofrío.</p>
+            <div class="dialog">—Después de las Ruinas?</div>
+            <div class="dialog">—Antes. Mucho antes.</div>
+            <div class="dialog">—Cómo llegué allá?</div>
+            <div class="dialog">—Con la rama. Juntando las dos mitades. —El hombre se levantó—. Pero hay una cosa más.</div>
+            <div class="dialog">—Qué?</div>
+            <div class="dialog">—Tu abuela allá está. Igual que otros.</div>
+            <div class="dialog">—Viva?</div>
+            <div class="dialog">—No puedes morir allá. Solo puedes quedarte.</div>
+            <p>Kael no entendía.</p>
+            <div class="dialog">—Qué significa eso?</div>
+            <div class="dialog">—Significa que la isla.. el lugar.. es un refugio. Para los que protegen secretos.</div>
+            <div class="dialog">—El Sello Gris?</div>
+            <div class="dialog">—Estás más cerca. —El hombre comenzó a alejarse—. Pero todavía no entiendes.</div>
+            <div class="dialog">—Espera!</div>
+            <p>El hombre se volvió.</p>
+            <div class="dialog">—La rama partida es la llave. Pero para abrir la puerta, necesitas algo más.</div>
+            <div class="dialog">—Qué?</div>
+            <div class="dialog">—Tienes que querer ir, no por curiosidad, sino por necesidad.</div>
+            <div class="dialog">—Yo necesito saber la verdad.</div>
+            <div class="dialog">—La verdad no está allá. La verdad está en el camino.</div>
+            <p>Kael pensó en su abuela. En su mensaje. En la isla que nadie conocía.</p>
+            <div class="dialog">—Gracias —dijo.</div>
+            <div class="dialog">—No me agradezcas. —El hombre desapareció—. Todavía no has hecho nada.</div>
+            <p>Kael volvió a la posada con una certeza:</p>
+            <p>El próximo capítulo era el último.</p>`;
+
+        // Chapter 13: El Nuevo Equilibrio
+        contenidoCapitulos[12] = `
+            <p>La mañana siguiente, Kael se despertó con una nueva certeza.</p>
+            <p>No necesitaba el permiso del Consejo. No necesitaba la aprobación de nadie. Tenía la llave. Tenía el camino. Y tenía las respuestas que importaban.</p>
+            <p>Tono lo esperaba abajo.</p>
+            <div class="dialog">—¿Ir? —preguntó.</div>
+            <div class="dialog">—Ir.</div>
+            <div class="dialog">—A dónde?</div>
+            <div class="dialog">—A la isla. O lo que queda.</div>
+            <p>Tono asintió.</p>
+            <div class="dialog">—Voy contigo.</div>
+            <div class="dialog">—No es seguro.</div>
+            <div class="dialog">—Nada lo es. —Tono sonrió—. Mi madre fue allá. Mi abuela fue allá. Yo quiero saber por qué.</div>
+            <p>Kael no pudo contradecir.</p>
+            <div class="dialog">—Entonces vamos.</div>
+            <p>El barco que los llevaba era pequeño. Solo ellos dos.</p>
+            <p>La rama completa estaba en el bolsillo de Kael, pesada.</p>
+            <div class="dialog">—Mi madre me lo dio —dijo Tono—. Antes de morir. Decía que un día un hombre vendría a buscarlo.</div>
+            <div class="dialog">—Y vine.</div>
+            <div class="dialog">—Viniste.</div>
+            <p>Navegó hacia el norte. No había mapa. Solo la rama y la sensación.</p>
+            <p>Después de una hora, el mar cambió.</p>
+            <div class="dialog">—Allá —dijo Kael.</p>
+            <p>En el horizonte, había algo. Una isla que no estaba en los mapas.</p>
+            <p>El barco se acercó.</p>
+            <p>La isla era pequeña, verde. Con una playa de arena blanca.</p>
+            <div class="dialog">—No la conozco —susurró Tono—. Pero la reconozco.</div>
+            <p>Kael lanzó el ancla.</p>
+            <div class="dialog">—Estás listo?</div>
+            <div class="dialog">—Nunca voy a estarlo. Vamos.</div>
+            <p>Bajaron a la playa.</p>
+            <p>Y allá, había un símbolo en la arena. Una rama partida, exactamente como el de las Ruinas.</p>
+            <p>Kael sacó la otra mitad de su bolsillo.</p>
+            <p>Y juntó las dos.</p>
+            <p>Con un ruido sordo, el símbolo se iluminó.</p>
+            <p>Y desde el centro de la isla, una luz apareció.</p>
+            <p>No era una puerta. Era un camino.</p>
+            <p>El camino a la verdad.</p>
+            <p>Kael tomó la mano de Tono.</p>
+            <div class="dialog">—Vamos.</div>
+            <div class="dialog">—Vamos.</div>
+            <p>Y caminaron hacia la luz.</p>
+            <p>El primer paso hacia la isla que nunca existía en los mapas.</p>`;
+
+        // Chapter 14: Despedidas
+        contenidoCapitulos[13] = `
+            <p>La luz no era ciega. Era suave, cálida.</p>
+            <p>Kael abrió los ojos. Estaba en otro lugar.</p>
+            <p>Era una playa. Diferente a la que habían dejado. Más clara. Más tranquila.</p>
+            <div class="dialog">—Dónde estamos? —preguntó Tono.</div>
+            <p>Kael miró a su alrededor. No había tiendas. No había casas. Solo árboles, playa, y un camino que subía hacia el centro.</p>
+            <div class="dialog">—No lo sé. Pero estamos.</div>
+            <p>Caminaron hacia el camino. La arena era blanca bajo sus pies.</p>
+            <p>Y entonces, alguien apareció.</p>
+            <p>Era una mujer. Vieja, con ojos que conocían.</p>
+            <div class="dialog">—Kael —dijo la mujer—. Finalmente llegaste.</div>
+            <div class="dialog">—Te conozco?</div>
+            <div class="dialog">—Soy alguien que esperé mucho tiempo.</div>
+            <p>La mujer se acercó. Y entonces, Kael la reconoció.</p>
+            <p>No era su abuela. Pero se parecía.</p>
+            <div class="dialog">—Mi abuela...</div>
+            <div class="dialog">—Tu abuela está aquí. —La mujer sonrió—. Pero no como la conociste.</div>
+            <div class="dialog">—Murió?</div>
+            <div class="dialog">—No murió. Solo vino antes.</div>
+            <p>Kael no entendía.</p>
+            <div class="dialog">—Esto es la isla?</div>
+            <div class="dialog">—Esto es el refugio. El lugar donde los secretos viven.</div>
+            <div class="dialog">—Por qué vinieron aquí?</div>
+            <div class="dialog">—Para escapar. Para proteger. Para esperar.</div>
+            <div class="dialog">—Esperar qué?</div>
+            <div class="dialog">—A ti. —La mujer lo miró—. A alguien que encontrara la llave.</div>
+            <p>Tono se acercó.</p>
+            <div class="dialog">—Mi madre está aquí?</div>
+            <p>La mujer asintió.</p>
+            <div class="dialog">—Todas están aquí. Las que encontraron el camino.</div>
+            <div class="dialog">—Viven?</div>
+            <div class="dialog">—Viven diferente. Pero sí.</div>
+            <p>Kael sintió algo extraño. No era miedo. Era paz.</p>
+            <div class="dialog">—Puedo quedarme?</div>
+            <div class="dialog">—Puedes decidir. Esta es la pregunta que todos enfrentan.</div>
+            <div class="dialog">—Cuál?</div>
+            <div class="dialog">—¿Te quedas o vuelves?</div>
+            <p>La mujer señaló el camino por donde habían venido.</p>
+            <div class="dialog">—El camino siempre está abierto. Pero solo se usa una vez.</div>
+            <p>Kael miró a Tono.</p>
+            <div class="dialog">—Qué decides?</div>
+            <div class="dialog">—No sé. —Tono miró la isla—. Pero mi madre está aquí.</div>
+            <div class="dialog">—Entonces quédate. Yo vuelvo.</div>
+            <div class="dialog">—Volverás?</div>
+            <div class="dialog">—Volveré. Algún día.</div>
+            <p>Kael abrazó a Tono.</p>
+            <div class="dialog">—Gracias. Por todo.</div>
+            <div class="dialog">—Gracias a ti.</div>
+            <p>Y con eso, Kael tomó el camino de vuelta.</p>`;
+
+        // Chapter 15: El Regreso
+        contenidoCapitulos[14] = `
+            <p>Kael volvió a la playa. Solo.</p>
+            <p>El barco estaba allí. El tiempo había pasado.</p>
+            <p>Subió al barco y volvió a Merced.</p>
+            <p>El viaje fue silencioso. Solo el mar y el cielo.</p>
+            <p>Cuando llegó al muelle, era de mañana.</p>
+            <p>Algo había cambiado. La gente lo miraba diferente.</p>
+            <div class="dialog">—Escuchamos —decían—. Él encontró la isla.</div>
+            <p>Kael no dijo nada. Dejó que hablaran.</p>
+            <p>Fue a la posada. Mara lo esperaba.</p>
+            <div class="dialog">—Volviste.</div>
+            <div class="dialog">—Volví.</div>
+            <div class="dialog">—Encontraste?</div>
+            <div class="dialog">—Encontré el camino.</div>
+            <p>Mara asintió.</p>
+            <div class="dialog">—Era lo que buscabas?</div>
+            <div class="dialog">—Era más. —Kael se sentó—. Pero no era lo que necesitaba.</div>
+            <div class="dialog">—Qué necesitas?</div>
+            <div class="dialog">—No lo sé. Pero algo diferente.</div>
+            <div class="dialog">—Entonces busca.</div>
+            <p>Kael salió del muelle. Miró Merced desde lejos.</p>
+            <p>Su isla no tenía nombre. Pero ahora él conocía el nombre.</p>
+            <p>Y lo más importante, conocía su propio.</p>
+            <p>Había sido un pescador sin nombre. Ahora era alguien que había encontrado la puerta.</p>
+            <p>No sabe lo que vendría después. Pero ya no tenía miedo.</p>
+            <p>El pasado estaba allá-atrás. El futuro estaba adelante.</p>
+            <p>Y en algún lugar, la isla esperaba.</p>
+            <p>La isla que no existía en los mapas.</p>
+            <p>FIN</p>`;
+
+        // Elementos del DOM
+        const listaCapitulos = document.getElementById('lista-capitulos');
+        const contenidoDiv = document.getElementById('contenido');
+        const menuLista = document.getElementById('capitulos-lista');
+        const menuToggle = document.getElementById('menu-toggle');
+        const capActualEl = document.getElementById('cap-actual');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const scrollTop = document.getElementById('scroll-top');
+
+        // Cargar capítulos
+        function cargarCapitulos() {
+            // Crear lista del menú
+            capitulos.forEach((cap, index) => {
+                const li = document.createElement('li');
+                li.innerHTML = `<a href="#capitulo-${cap.id}" data-cap="${cap.id}">${cap.id}. ${cap.titulo}</a>`;
+                listaCapitulos.appendChild(li);
+            });
+            
+            // Crear contenido
+            capitulos.forEach((cap, index) => {
+                const section = document.createElement('section');
+                section.className = 'capitulo';
+                section.id = `capitulo-${cap.id}`;
+                section.innerHTML = `
+                    <h2>${cap.titulo}</h2>
+                    <p class="cap-num">Capítulo ${cap.id}</p>
+                    ${contenidoCapitulos[index]}
+                `;
+                contenidoDiv.appendChild(section);
+            });
+        }
+
+        // Toggle menú
+        menuToggle.addEventListener('click', () => {
+            menuLista.classList.toggle('mostrar');
+        });
+
+        // Cerrar menú al hacer click en un capítulo
+        listaCapitulos.addEventListener('click', (e) => {
+            if (e.target.tagName === 'A') {
+                menuLista.classList.remove('mostrar');
+            }
+        });
+
+        // Actualizar capítulo actual en el menú
+        function actualizarCapituloActual() {
+            const scrollPos = window.scrollY + 100;
+            let capActual = 1;
+            
+            document.querySelectorAll('.capitulo').forEach(cap => {
+                if (cap.offsetTop <= scrollPos) {
+                    capActual = parseInt(cap.id.split('-')[1]);
+                }
+            });
+            
+            // Actualizar texto
+            const cap = capitulos.find(c => c.id === capActual);
+            if (cap) {
+                capActualEl.textContent = `- ${cap.titulo}`;
+            }
+            
+            // Actualizar clase active en menú
+            document.querySelectorAll('#lista-capitulos a').forEach(link => {
+                link.classList.remove('active');
+                if (parseInt(link.dataset.cap) === capActual) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Actualizar botones de navegación
+            prevBtn.classList.toggle('disabled', capActual === 1);
+            nextBtn.classList.toggle('disabled', capActual === capitulos.length);
+            
+            // Guardar en localStorage
+            localStorage.setItem('capitulo_actual', capActual);
+            localStorage.setItem('scroll_pos', window.scrollY);
+        }
+
+        // Navegación
+        prevBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const actual = parseInt(localStorage.getItem('capitulo_actual') || '1');
+            if (actual > 1) {
+                document.getElementById(`capitulo-${actual - 1}`).scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        nextBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const actual = parseInt(localStorage.getItem('capitulo_actual') || '1');
+            if (actual < capitulos.length) {
+                document.getElementById(`capitulo-${actual + 1}`).scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+
+        // Scroll to top
+        scrollTop.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // Scroll event
+        window.addEventListener('scroll', actualizarCapituloActual);
+
+        // Inicializar
+        cargarCapitulos();
+        
+        // Restaurar posición
+        window.addEventListener('load', () => {
+            const savedCap = localStorage.getItem('capitulo_actual') || '1';
+            const savedScroll = localStorage.getItem('scroll_pos') || '0';
+            
+            setTimeout(() => {
+                const cap = document.getElementById(`capitulo-${savedCap}`);
+                if (cap) {
+                    if (savedScroll > 0) {
+                        window.scrollTo(0, parseInt(savedScroll));
+                    } else {
+                        cap.scrollIntoView();
+                    }
+                }
+                actualizarCapituloActual();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
